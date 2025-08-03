@@ -1,0 +1,243 @@
+{% extends 'base-dashboard.html' %}
+{% block content %}
+{% load static %}
+<style>
+    .record-section {
+        background: linear-gradient(135deg, #f6d365 0%, #fda085 100%);
+        padding: 30px;
+        border-radius: 15px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+    .record-btn {
+        background-color: #ff6b6b;
+        color: white;
+        border: none;
+    }
+    .record-btn:hover {
+        background-color: #ff4757;
+    }
+    .preview {
+        margin-top: 20px;
+        text-align: center;
+    }
+    .audio-preview {
+        width: 100%;
+        margin-top: 10px;
+    }
+    .submit-btn {
+        margin-top: 20px;
+        background-color: #1e90ff;
+        color: white;
+        border: none;
+    }
+    .submit-btn:hover {
+        background-color: #1c86ee;
+    }
+    .time-display {
+        font-weight: bold;
+        margin-top: 10px;
+    }
+</style>
+</head>
+<body>
+    
+    {% if gender and predicted_emotion %}
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+        <a href="javascript:history.back()" style="display: inline-block; font-size: 0.8rem; color: #007bff; text-decoration: none; background-color: #f8f9fa; border: 1px solid #007bff; border-radius: 5px; padding: 10px 15px; cursor: pointer; transition: background-color 0.3s, color 0.3s;">
+            <i class="fas fa-arrow-left"></i> Back
+        </a>
+        <button id="accuracy-btn" style="display: inline-block; font-size: 0.8rem; color: #fff; background-color: {% if predicted_class == 'Accident' %} #ff1100 {% else %} green {% endif %}; border: none; border-radius: 5px; padding: 10px 15px; cursor: pointer; transition: background-color 0.3s, color 0.3s;">
+            Accuracy Graph
+        </button>
+    </div>
+    <div id="chart-container" style="display: none;">
+        <p class="back-button" style="font-size: 1.2rem; font-weight: bold;  padding: 10px 15px; border-radius: 5px; display: inline-block; box-shadow: 0 4px 6px rgba(0,0,0,0.1); margin: 10px 0;">Model Used: Mobilenet </p>
+        <canvas id="accuracy-chart"></canvas>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        let accuracyBtn = document.getElementById('accuracy-btn');
+        let chartContainer = document.getElementById('chart-container');
+        accuracyBtn.addEventListener('click', function() {
+            let isVisible = chartContainer.style.display === 'block';
+            chartContainer.style.display = isVisible ? 'none' : 'block';
+            if (!isVisible) {
+                
+                new Chart(document.getElementById('accuracy-chart'), {
+                    type: 'bar',
+                    data: {
+                        labels: ['Cnn (Male)', 'Cnn (Female)'],
+                        datasets: [{
+                            label: 'Model Accuracy',
+                            data: [{{resnet_accuracy}}, {{densenet_accuracy}}],
+                            backgroundColor: ['#4e73df', '#1cc88a'],
+                            borderColor: ['#4e73df', '#1cc88a'],
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        scales: {
+                            y: {
+                                beginAtZero: true
+                            }
+                        }
+                    }
+                });
+            }
+        });
+    </script>
+    <div class="result-text">
+        <p style="font-size: 1.5rem; color: #fff; font-weight: bold; background-color: #ff4c4c; padding: 15px; border-radius: 10px; text-align: center; box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1); border: 2px solid #ff1a1a;">
+            <strong>Gender:</strong> {{ gender|title }}
+        </p>
+        <div class="result-image mx-auto" style="max-width: 300px;">
+            {% if gender and predicted_emotion %}
+            {% if gender == 'male' %}
+            {% if predicted_emotion == 'happy' %}
+            <img src="{% static 'user/img/mh.avif' %}" alt="Male Happy" class="img-fluid">
+            {% elif predicted_emotion == 'sad' %}
+            <img src="{% static 'user/img/ms.jpg' %}" alt="Male Sad" class="img-fluid">
+            {% elif predicted_emotion == 'fear' %}
+            <img src="{% static 'user/img/mf.avif' %}" alt="Male Fear" class="img-fluid">
+            {% elif predicted_emotion == 'neutral' %}
+            <img src="{% static 'user/img/mn.avif' %}" alt="Male Neutral" class="img-fluid">
+            {% elif predicted_emotion == 'angry' %}
+            <img src="{% static 'user/img/ma.avif' %}" alt="Male Angry" class="img-fluid">
+            {% elif predicted_emotion == 'surprise' %}
+            <img src="{% static 'user/img/ms.avif' %}" alt="Male Surprise" class="img-fluid">
+            {% elif predicted_emotion == 'disgust' %}
+            <img src="{% static 'user/img/md.jpg' %}" alt="Male Disgust" class="img-fluid">
+            {% elif predicted_emotion == 'calm' %}
+            <img src="{% static 'user/img/mc.jpg' %}" alt="male Calm" class="img-fluid">
+            {% endif %}
+            {% elif gender == 'female' %}
+            {% if predicted_emotion == 'happy' %}
+            <img src="{% static 'user/img/fh.jpg' %}" alt="Female Happy" class="img-fluid">
+            {% elif predicted_emotion == 'sad' %}
+            <img src="{% static 'user/img/fs.avif' %}" alt="Female Sad" class="img-fluid">
+            {% elif predicted_emotion == 'fear' %}
+            <img src="{% static 'user/img/ff.avif' %}" alt="Female Fear" class="img-fluid">
+            {% elif predicted_emotion == 'neutral' %}
+            <img src="{% static 'user/img/fn.avif' %}" alt="Female Neutral" class="img-fluid">
+            {% elif predicted_emotion == 'angry' %}
+            <img src="{% static 'user/img/fa.avif' %}" alt="Female Angry" class="img-fluid">
+            {% elif predicted_emotion == 'surprise' %}
+            <img src="{% static 'user/img/fsu.avif' %}" alt="Female Surprise" class="img-fluid">
+            {% elif predicted_emotion == 'disgust' %}
+            <img src="{% static 'user/img/fd.avif' %}" alt="Female Disgust" class="img-fluid">
+            {% elif predicted_emotion == 'calm' %}
+            <img src="{% static 'user/img/fc.jpg' %}" alt="Female Calm" class="img-fluid">
+            {% endif %}
+            {% endif %}
+            {% endif %}
+        </div>
+        <p style="font-size: 1.5rem; color: #ffffff; font-weight: bold; background-color: #4c85ff; padding: 15px; border-radius: 10px; text-align: center; box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1); border: 2px solid #1a81ff;">
+            <strong>Predicted Emotion:</strong> {{ predicted_emotion|title }}
+        </p>
+        <div class="row">
+            <p style="font-size: .7rem; color: #555; background-color: #e9f7fe; padding: 20px; border-radius: 8px; line-height: 1.6; text-align: justify; border-left: 5px solid {% if predicted_class == 'Accident' %} #ff1100 {% else %} green {% endif %}; box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1);" class="col-12">
+                This prediction was made using our advanced Convolutional Neural Network (CNN) model, which analyzes the image to detect road accidents or non-accidents with high accuracy. Our CNN model has been trained on a diverse dataset of road images to ensure reliable and precise detection.
+                <br><br>
+                We strive to provide the most accurate results to enhance safety and facilitate effective response strategies. If you have any questions or need further assistance, please don't hesitate to reach out.
+            </p>
+            
+        </div>
+        
+    </div>
+    {% else %}
+    
+    
+    
+    
+    
+    
+    
+    <div class="container">
+        <h1>Record Audio</h1>
+        <button id="start-recording">Start Recording</button>
+        <button id="stop-recording" disabled>Stop Recording</button>
+        <audio id="audio-preview" controls></audio>
+        <form id="upload-form" action="{% url 'submit_audio' %}" method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+            <input type="hidden" id="audio-data" name="audio_data">
+            <button type="submit">Upload Audio</button>
+        </form>
+    </div>
+
+    <script>
+        // Function to get CSRF token from the cookie
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+    
+        // Setup the CSRF token for fetch requests
+        function setupFetchCSRF() {
+            const csrftoken = getCookie('csrftoken');
+            return {
+                headers: {
+                    'X-CSRFToken': csrftoken
+                }
+            };
+        }
+    
+        let mediaRecorder;
+        let audioChunks = [];
+    
+        document.getElementById('start-recording').addEventListener('click', async () => {
+            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            mediaRecorder = new MediaRecorder(stream);
+            mediaRecorder.ondataavailable = event => {
+                audioChunks.push(event.data);
+            };
+            mediaRecorder.onstop = () => {
+                const audioBlob = new Blob(audioChunks, { type: 'audio/wav' });
+                const audioUrl = URL.createObjectURL(audioBlob);
+                document.getElementById('audio-preview').src = audioUrl;
+    
+                // Prepare the form data
+                const formData = new FormData();
+                formData.append('audio_data', audioBlob, 'recorded_audio.wav');
+                
+                // Log FormData contents for debugging
+                for (const pair of formData.entries()) {
+                    console.log(`${pair[0]}: ${pair[1]}`);
+                }
+    
+                // Submit the form data using fetch
+                fetch('{% url "submit_audio" %}', {
+                    method: 'POST',
+                    ...setupFetchCSRF(),
+                    body: formData
+                })
+                .then(response => response.json())
+                .then(data => console.log('Success:', data))
+                .catch(error => console.error('Error:', error));
+            };
+            mediaRecorder.start();
+            document.getElementById('start-recording').disabled = true;
+            document.getElementById('stop-recording').disabled = false;
+        });
+    
+        document.getElementById('stop-recording').addEventListener('click', () => {
+            mediaRecorder.stop();
+            document.getElementById('start-recording').disabled = false;
+            document.getElementById('stop-recording').disabled = true;
+        });
+    </script>
+    
+    
+    {% endif %}
+    
+    
+    {% endblock %}
